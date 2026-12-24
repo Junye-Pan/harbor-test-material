@@ -37,6 +37,8 @@ jobs:
           done
       - run: |
           for official in $COPIES; do
-            docker buildx imagetools create -t "$IMAGE:${official/:/-}" \
-              "public.ecr.aws/docker/library/$official"
+            copy="$IMAGE:${official/:/-}"
+            docker pull -q "$official"
+            docker tag "$official" "$copy"
+            docker push -q "$copy"
           done
