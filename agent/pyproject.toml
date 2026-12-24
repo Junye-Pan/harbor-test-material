@@ -1,0 +1,9 @@
+[project]
+name = "hello-agent"
+version = "1.0.0"
+description = "An agent without a model that writes the one file it is asked for."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false

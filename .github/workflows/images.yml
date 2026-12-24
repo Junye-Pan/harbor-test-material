@@ -1,0 +1,33 @@
+# Makes the images when somebody starts it: gh workflow run Images -f tags="late-1 late-2"
+name: Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: The tags to make. The word in each image is its tag
+        default: late-1 late-2 late-3 late-4
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      IMAGE: ghcr.io/junye-pan/harbor-test-material
+      TAGS: ${{ inputs.tags }}
+      TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: |
+          for tag in $TAGS; do
+            docker build --build-arg "WORD=$tag" -t "$IMAGE:$tag" \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" images
+            docker push "$IMAGE:$tag"
+          done
