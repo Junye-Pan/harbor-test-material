@@ -7,6 +7,9 @@ on:
       tags:
         description: The tags to make. The word in each image is its tag
         default: late-1 late-2 late-3 late-4
+      copies:
+        description: Official images to copy here, such as ubuntu:24.04, which becomes the tag ubuntu-24.04
+        default: ""
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ jobs:
     env:
       IMAGE: ghcr.io/junye-pan/harbor-test-material
       TAGS: ${{ inputs.tags }}
+      COPIES: ${{ inputs.copies }}
       TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -30,4 +34,9 @@ jobs:
             docker build --build-arg "WORD=$tag" -t "$IMAGE:$tag" \
               --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" images
             docker push "$IMAGE:$tag"
+          done
+      - run: |
+          for official in $COPIES; do
+            docker buildx imagetools create -t "$IMAGE:${official/:/-}" \
+              "public.ecr.aws/docker/library/$official"
           done
